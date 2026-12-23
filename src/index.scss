@@ -1,4 +1,6 @@
 @import "./styles/usmap.scss";
+@import "./styles/explorer.scss";
+@import "./styles/detail.scss";
 
 :root {
     --bg: #05070d;
@@ -21,13 +23,61 @@ body {
     color: var(--text);
     background-color: var(--bg);
     background-image:
-        radial-gradient(900px 500px at 15% -10%, rgba(46, 230, 255, 0.13), transparent 60%),
-        radial-gradient(800px 500px at 95% 5%, rgba(139, 124, 255, 0.14), transparent 60%),
         linear-gradient(rgba(120, 170, 220, 0.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(120, 170, 220, 0.045) 1px, transparent 1px);
-    background-size: auto, auto, 44px 44px, 44px 44px;
-    background-attachment: fixed;
+    background-size: 44px 44px, 44px 44px;
     -webkit-font-smoothing: antialiased;
+}
+
+// slow drifting glow behind everything
+.aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+
+    span {
+        position: absolute;
+        width: 60vmax;
+        height: 60vmax;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.2;
+        animation: drift 26s ease-in-out infinite alternate;
+    }
+
+    span:nth-child(1) {
+        top: -30vmax;
+        left: -20vmax;
+        background: #2ee6ff;
+    }
+
+    span:nth-child(2) {
+        top: -25vmax;
+        right: -25vmax;
+        background: #8b7cff;
+        animation-duration: 32s;
+        animation-direction: alternate-reverse;
+    }
+
+    span:nth-child(3) {
+        bottom: -40vmax;
+        left: 25vw;
+        background: #1b6cff;
+        opacity: 0.12;
+        animation-duration: 38s;
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    to {
+        transform: translate3d(8vw, 6vh, 0) scale(1.15);
+    }
 }
 
 a {
@@ -169,10 +219,14 @@ h1 {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 30px 80px rgba(0, 0, 0, 0.35);
 }
 
+.panel .eyebrow {
+    margin-bottom: 8px;
+}
+
 .panel-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 14px;
@@ -183,11 +237,6 @@ h2 {
     font-size: clamp(17px, 2vw, 21px);
     font-weight: 500;
     letter-spacing: -0.01em;
-}
-
-.chart-wrap {
-    position: relative;
-    height: 980px;
 }
 
 .source {
@@ -218,7 +267,10 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * {
+    *,
+    *::before,
+    *::after {
         transition: none !important;
+        animation: none !important;
     }
 }

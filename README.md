@@ -1,74 +1,52 @@
-    Overview 
+# EV Atlas — Rise of Electric Vehicles
 
-This project is a data visualization of Electric vehicles sales within the United States of America. 
+An interactive map of plug-in electric vehicle registrations in every US state, from 2016 to today.
 
+**Live site:** https://freddyrendon.github.io/Ev_Sales/
 
-Hover over any state on the map to see how many plug-in EVs are registered there and, where the state publishes it, the three most registered models.
+![EV Atlas: US map with a hover card showing Texas's most registered EVs](docs/screenshot.jpg)
 
+## What you can do
 
-    WireFrame 
+- **Play the timeline.** Drag the year slider or press play and watch EVs spread across the country, year by year.
+- **Switch to per-person.** Total EVs favours big states; "per 1,000 people" shows where EVs are actually most common.
+- **Hover a state** for its numbers and three most registered models.
+- **Click a state** for its full profile: national rank, growth chart (all-electric vs plug-in hybrid), public charging ports, top 10 models and brand share.
+- **Watch the leaderboard** re-sort as the year or the metric changes.
+- **Replay the early sales race:** cumulative US sales by model, 2011 – 2019.
 
-https://wireframe.cc/nkA3xT
+## Data
 
+Nothing on the page is typed in by hand. `npm run refresh-data` pulls the latest
+numbers from public sources, writes `data/state-evs.json` and rebuilds the page.
 
-    Functionality & MVPs
+| What | Source |
+| --- | --- |
+| EVs and plug-in hybrids per state, per year | [US DOE Alternative Fuels Data Center](https://afdc.energy.gov/vehicle-registration) |
+| Public charging ports per state | [US DOE Alternative Fuels Data Center](https://afdc.energy.gov/stations/states) |
+| State population | [US Census Bureau population estimates](https://www.census.gov/programs-surveys/popest.html) |
+| Top models and brands, 14 states | [Atlas EV Hub](https://www.atlasevhub.com/materials/state-ev-registration-data/), made available under the Open Database License |
+| Top models and brands, Washington | [Washington State DOL open data API](https://data.wa.gov/Transportation/Electric-Vehicle-Population-Data/f6w7-q2d2) |
+| National sales by model, 2011 – 2019 | [US DOE Alternative Fuels Data Center](https://afdc.energy.gov/data/10567) |
 
-- Display data while hovering over a state 
-- Filter data by year 
-- Ability to see which car manufacture sold the most Electric Vehicles	
+Things worth knowing:
 
+- The map shows vehicle **registrations**, not sales. Sales by state and model are not published for free.
+- Only some states publish registrations by model. The rest show totals, growth and charging data.
+- Per-person figures for 2016 – 2019 use the 2020 population, because the Census series used here starts in 2020.
 
+## Built with
 
-      Technologies, Libraries and API’s
+- JavaScript, [D3.js](https://d3js.org/) for the map and charts
+- SCSS, bundled with webpack
+- Node's built-in test runner for the data and maths (`npm test`)
 
-- HTML5
-- CSS
-- Javascript 
-- D3.js 
-- chart.js
+## Running it locally
 
+```
+npm install
+npm run build      # or: npm run watch
+npm test
+```
 
-
-
-      Implementation Timeline 
-
-Day 1 
-Research and collect data
-Learn the d3.js library to generate graphs and maps 
-
-Day 2
-Render maps and graphs 
-
-Day 3 
-Add data to graphs 
-Add functionality to maps and graphs 
-
-Day 4 
-
-Add Styling 
-Add links to GitHub and linkedin
-
-
-      Data
-
-Nothing on the map is typed in by hand. `npm run refresh-data` pulls the latest
-numbers from three public sources, writes `data/state-evs.json` and rebuilds the page:
-
-- Totals for every state: US Department of Energy, Alternative Fuels Data Center
-  (https://afdc.energy.gov/vehicle-registration). Electric + plug-in hybrid.
-- Top models for 14 states: Atlas EV Hub state EV registration data
-  (https://www.atlasevhub.com/materials/state-ev-registration-data/),
-  made available under the Open Database License.
-- Top models for Washington: Washington State Department of Licensing open data API
-  (https://data.wa.gov/Transportation/Electric-Vehicle-Population-Data/f6w7-q2d2).
-
-These are vehicle registrations, not sales: sales by state and model are not
-published for free. States that do not publish model data show their total only.
-
-
-      Running it
-
-- `npm install`
-- `npm run build` (or `npm run watch` while developing)
-- `npm test`
-- Open `index.html` in a browser
+Then open `index.html` in a browser.
