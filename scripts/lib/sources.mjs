@@ -52,7 +52,8 @@ function tidyModelWord(word, make) {
 export function tidyName(make, model) {
     const makeUpper = make.trim().toUpperCase();
     const makeTidy = UPPER_MAKES.has(makeUpper) ? makeUpper : makeUpper.split(/\s+/).map(titleWord).join(' ');
-    const modelTidy = model.trim().split(/\s+/).filter(Boolean)
+    // some states tag the drivetrain onto the model: "RAV4 PRIME (PHEV)"
+    const modelTidy = model.replace(/\((?:phev|bev|ev|hev)\)/gi, ' ').trim().split(/\s+/).filter(Boolean)
         .map((word) => tidyModelWord(word, makeUpper)).join(' ');
     return `${makeTidy} ${modelTidy}`.trim();
 }

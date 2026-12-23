@@ -1,0 +1,399 @@
+{
+  "generatedAt": "2026-12-23",
+  "totalsYear": 2025,
+  "states": {
+    "Alabama": {
+      "totalEvs": 32700
+    },
+    "Alaska": {
+      "totalEvs": 5400
+    },
+    "Arizona": {
+      "totalEvs": 175700
+    },
+    "Arkansas": {
+      "totalEvs": 17200
+    },
+    "California": {
+      "totalEvs": 2334000
+    },
+    "Colorado": {
+      "totalEvs": 219900,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 36616
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 18418
+        },
+        {
+          "name": "Hyundai Ioniq 5",
+          "count": 12074
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2026-12-07"
+    },
+    "Connecticut": {
+      "totalEvs": 75200,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 12701
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 8932
+        },
+        {
+          "name": "Jeep Wrangler",
+          "count": 4369
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2025-12-31"
+    },
+    "Delaware": {
+      "totalEvs": 22100
+    },
+    "District of Columbia": {
+      "totalEvs": 17800
+    },
+    "Florida": {
+      "totalEvs": 538800
+    },
+    "Georgia": {
+      "totalEvs": 194100
+    },
+    "Hawaii": {
+      "totalEvs": 44500
+    },
+    "Idaho": {
+      "totalEvs": 20800
+    },
+    "Illinois": {
+      "totalEvs": 216500
+    },
+    "Indiana": {
+      "totalEvs": 66600
+    },
+    "Iowa": {
+      "totalEvs": 23900
+    },
+    "Kansas": {
+      "totalEvs": 26500
+    },
+    "Kentucky": {
+      "totalEvs": 29300
+    },
+    "Louisiana": {
+      "totalEvs": 28300
+    },
+    "Maine": {
+      "totalEvs": 22200,
+      "topModels": [
+        {
+          "name": "Toyota RAV4 Prime",
+          "count": 1959
+        },
+        {
+          "name": "Toyota Prius Prime",
+          "count": 1546
+        },
+        {
+          "name": "Tesla Model Y",
+          "count": 1541
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2026-01-01"
+    },
+    "Maryland": {
+      "totalEvs": 162000
+    },
+    "Massachusetts": {
+      "totalEvs": 173900
+    },
+    "Michigan": {
+      "totalEvs": 154700
+    },
+    "Minnesota": {
+      "totalEvs": 84600,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 16783
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 9832
+        },
+        {
+          "name": "Hyundai Ioniq 5",
+          "count": 2953
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2026-10-01"
+    },
+    "Mississippi": {
+      "totalEvs": 10200
+    },
+    "Missouri": {
+      "totalEvs": 63300
+    },
+    "Montana": {
+      "totalEvs": 11100,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 1241
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 796
+        },
+        {
+          "name": "Tesla Model S",
+          "count": 526
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2026-01-08"
+    },
+    "Nebraska": {
+      "totalEvs": 17300
+    },
+    "Nevada": {
+      "totalEvs": 101700
+    },
+    "New Hampshire": {
+      "totalEvs": 25600
+    },
+    "New Jersey": {
+      "totalEvs": 271900,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 68258
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 41681
+        },
+        {
+          "name": "Tesla Model S",
+          "count": 5860
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2025-12-31"
+    },
+    "New Mexico": {
+      "totalEvs": 23700,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 4056
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 3599
+        },
+        {
+          "name": "Ford Mustang Mach-E",
+          "count": 1109
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2026-07-01"
+    },
+    "New York": {
+      "totalEvs": 334400,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 64058
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 31553
+        },
+        {
+          "name": "Toyota RAV4 Prime",
+          "count": 16749
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2026-12-03"
+    },
+    "North Carolina": {
+      "totalEvs": 156500,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 17970
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 16580
+        },
+        {
+          "name": "Tesla Model S",
+          "count": 3872
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2024-06-01"
+    },
+    "North Dakota": {
+      "totalEvs": 3000
+    },
+    "Ohio": {
+      "totalEvs": 131400
+    },
+    "Oklahoma": {
+      "totalEvs": 55900
+    },
+    "Oregon": {
+      "totalEvs": 136900,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 18024
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 13386
+        },
+        {
+          "name": "Nissan Leaf",
+          "count": 7491
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2025-01-31"
+    },
+    "Pennsylvania": {
+      "totalEvs": 169300
+    },
+    "Rhode Island": {
+      "totalEvs": 16100
+    },
+    "South Carolina": {
+      "totalEvs": 49400
+    },
+    "South Dakota": {
+      "totalEvs": 5400
+    },
+    "Tennessee": {
+      "totalEvs": 71500,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 19033
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 13372
+        },
+        {
+          "name": "Tesla Model S",
+          "count": 2815
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2026-10-05"
+    },
+    "Texas": {
+      "totalEvs": 467300,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 131868
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 93625
+        },
+        {
+          "name": "Tesla Model S",
+          "count": 17835
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2026-06-01"
+    },
+    "Utah": {
+      "totalEvs": 87600
+    },
+    "Vermont": {
+      "totalEvs": 19600,
+      "topModels": [
+        {
+          "name": "Toyota RAV4 Prime",
+          "count": 1917
+        },
+        {
+          "name": "Tesla Model Y",
+          "count": 1643
+        },
+        {
+          "name": "Toyota Prius Prime",
+          "count": 1097
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2026-10-03"
+    },
+    "Virginia": {
+      "totalEvs": 174200,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 40598
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 28076
+        },
+        {
+          "name": "Tesla Model S",
+          "count": 5279
+        }
+      ],
+      "modelsSource": "Atlas EV Hub",
+      "modelsAsOf": "2025-12-31"
+    },
+    "Washington": {
+      "totalEvs": 293500,
+      "topModels": [
+        {
+          "name": "Tesla Model Y",
+          "count": 68361
+        },
+        {
+          "name": "Tesla Model 3",
+          "count": 39264
+        },
+        {
+          "name": "Nissan Leaf",
+          "count": 13306
+        }
+      ],
+      "modelsSource": "Washington State DOL",
+      "modelsAsOf": "2026-12-23"
+    },
+    "West Virginia": {
+      "totalEvs": 7700
+    },
+    "Wisconsin": {
+      "totalEvs": 60500
+    },
+    "Wyoming": {
+      "totalEvs": 3100
+    }
+  }
+}
