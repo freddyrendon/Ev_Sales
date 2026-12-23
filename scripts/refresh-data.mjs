@@ -41,11 +41,14 @@ async function fetchHistory() {
     const perYear = [];
     for (let year = FIRST_YEAR; year <= thisYear; year++) {
         const res = await fetch(`${AFDC_PAGE}?year=${year}`, { headers: HEADERS });
-        const table = res.ok ? parseAfdcYear(await res.text()) : {};
-        if (Object.keys(table).length < 51) {
+        // 404 means "not published (yet)"; anything else is a real failure
+        if (res.status === 404) {
             if (years.length) break;
             continue;
         }
+        if (!res.ok) throw new Error(`${year}: ${res.status} ${res.statusText}`);
+        const table = parseAfdcYear(await res.text());
+        if (Object.keys(table).length < 51) throw new Error(`${year}: table is missing states`);
         years.push(year);
         perYear.push(table);
     }
@@ -142,7 +145,11 @@ async function main() {
         }
     };
 
-    const history = await optional('DOE registrations by year', fetchHistory);
+    let history = await optional('DOE registrations by year', fetchHistory);
+    if (history && previous && previous.years && history.years.length < previous.years.length) {
+        console.log(`FAILED  DOE registrations by year: only ${history.years.length} years found, had ${previous.years.length}; keeping previous`);
+        history = null;
+    }
     if (!history && !previous) {
         console.error('No registration data and no previous data file; nothing written.');
         process.exit(1);

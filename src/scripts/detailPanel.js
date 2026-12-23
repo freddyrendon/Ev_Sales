@@ -47,12 +47,20 @@ class DetailPanel {
         this.panel.classList.toggle('is-open', open);
         this.backdrop.classList.toggle('is-open', open);
         this.panel.setAttribute('aria-hidden', String(!open));
+        // while the profile is open, the page behind it is out of reach of Tab and screen readers
+        document.querySelectorAll('.site-header, main, .site-footer').forEach((el) => {
+            if (open) el.setAttribute('inert', '');
+            else el.removeAttribute('inert');
+        });
         if (open) {
             this.panel.removeAttribute('inert');
             this.panel.focus({ preventScroll: true });
         } else {
             this.panel.setAttribute('inert', '');
-            if (this.returnFocus && this.returnFocus.focus) this.returnFocus.focus({ preventScroll: true });
+            const target = this.returnFocus && this.returnFocus.isConnected && this.returnFocus !== document.body
+                ? this.returnFocus
+                : document.getElementById('state-picker');
+            target.focus({ preventScroll: true });
         }
     }
 

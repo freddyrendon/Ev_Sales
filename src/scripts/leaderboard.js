@@ -60,18 +60,23 @@ class Leaderboard {
             }
         });
 
-        shown.forEach((row) => {
+        const focused = this.list.contains(document.activeElement) ? document.activeElement : null;
+        shown.forEach((row, i) => {
             let item = this.rows.get(row.name);
             if (!item) {
                 item = this.createRow(row.name);
                 this.rows.set(row.name, item);
             }
-            this.list.append(item);
+            // only touch the DOM when the order really changed
+            if (this.list.children[i] !== item) this.list.insertBefore(item, this.list.children[i] || null);
             item.classList.toggle('is-extra', row.rank > TOP);
             item.querySelector('.lb-rank').textContent = row.rank;
             item.querySelector('.lb-value').textContent = formatValue(row.value, metric);
             item.querySelector('.lb-bar span').style.width = `${Math.max(2, (row.value / max) * 100)}%`;
         });
+
+        // moving a row drops keyboard focus from it; put it back
+        if (focused && focused.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
 
         const ms = duration(520);
         if (ms) {
@@ -82,6 +87,7 @@ class Leaderboard {
                 item.style.transition = 'none';
                 item.style.transform = `translateY(${was - now}px)`;
                 item.style.opacity = before.has(name) ? '1' : '0';
+                item.getBoundingClientRect(); // commit the start position before animating
                 requestAnimationFrame(() => {
                     item.style.transition = `transform ${ms}ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity ${ms}ms ease`;
                     item.style.transform = '';

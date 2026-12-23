@@ -35,8 +35,9 @@ export function mergeStateData({ previous, history, population, ports, models, f
 
         if (population && population.states[name]) {
             entry.population = alignPopulation(years, population.years, population.states[name]);
-        } else if (!population && prev.population && prev.population.length === years.length) {
-            entry.population = prev.population;
+        } else if (!population && prev.population && prev.population.length) {
+            // census unavailable: reuse what we had, repeating the last figure for any new year
+            entry.population = years.map((_, i) => prev.population[Math.min(i, prev.population.length - 1)]);
         }
 
         const portCount = ports ? ports[name] : prev.ports;
