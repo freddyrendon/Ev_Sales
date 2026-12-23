@@ -4,18 +4,20 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Electric-Vehicles</title>
+    <title>EV Atlas — the rise of electric vehicles in the US</title>
+    <meta name="description" content="Interactive map of plug-in electric vehicle registrations in every US state from 2016 to today, with the most registered models per state." />
     <link rel="shortcut icon" type="image/png" href="img/icons8-cybertruck-64.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./dist/main.css" />
     <script defer src="https://d3js.org/d3.v4.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.js"></script>
     <script defer src="./dist/main.js"></script>
 </head>
 
 <body>
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
     <header class="site-header">
         <a class="brand" href="./">
             <span class="brand-mark" aria-hidden="true"></span>
@@ -31,25 +33,72 @@
         <section class="hero">
             <p class="eyebrow">United States · plug-in vehicles</p>
             <h1>Rise of Electric Vehicles</h1>
-            <p class="lede">Hover over a state to see how many plug-in EVs are registered there and which models lead.</p>
-            <div id="stats" class="stats"></div>
+            <p class="lede">Ten years of plug-in EV registrations in every state. Press play, switch to per-person, and click any state to see what people there actually drive.</p>
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-value" id="stat-total">—</span>
+                    <span class="stat-label" id="stat-total-label"></span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="stat-leader">—</span>
+                    <span class="stat-label" id="stat-leader-label"></span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="stat-growth">—</span>
+                    <span class="stat-label" id="stat-growth-label"></span>
+                </div>
+            </div>
         </section>
 
         <section id="USmap" class="panel">
-            <div class="panel-head">
-                <h2>Most registered EVs by state</h2>
-                <div class="legend">
-                    <span>Fewer</span>
-                    <span class="legend-ramp" aria-hidden="true"></span>
-                    <span>More EVs</span>
-                    <span class="legend-key"><span class="legend-outline" aria-hidden="true"></span>Model data available</span>
+            <div class="controls">
+                <div class="segmented" role="group" aria-label="What the map shows">
+                    <button type="button" data-metric="total">Total EVs</button>
+                    <button type="button" data-metric="perCapita">Per 1,000 people</button>
+                </div>
+
+                <div class="timeline">
+                    <button type="button" id="play-button" class="play-button" aria-label="Play timeline">
+                        <span class="icon-play" aria-hidden="true"></span>
+                    </button>
+                    <span class="timeline-end" id="year-first"></span>
+                    <input type="range" id="year-slider" class="year-slider" step="1" aria-label="Year" />
+                    <span class="timeline-end" id="year-last"></span>
+                    <output class="year-label" id="year-label" for="year-slider"></output>
                 </div>
             </div>
-            <div id="map-canvas"></div>
+
+            <div class="explorer">
+                <div class="map-wrap">
+                    <div id="map-canvas"></div>
+                    <div class="legend">
+                        <span>Fewer</span>
+                        <span class="legend-ramp" aria-hidden="true"></span>
+                        <span>More</span>
+                        <span class="legend-key"><span class="legend-outline" aria-hidden="true"></span>Model data available</span>
+                    </div>
+                </div>
+
+                <aside class="board" aria-label="State ranking">
+                    <div class="board-head">
+                        <h2>Top states</h2>
+                        <label class="picker">
+                            <span class="visually-hidden">Open a state</span>
+                            <select id="state-picker">
+                                <option value="">Open a state…</option>
+                            </select>
+                        </label>
+                    </div>
+                    <ol id="leaderboard" class="leaderboard"></ol>
+                </aside>
+            </div>
+
             <p class="source">
-                Registrations, not sales. Totals:
-                <a target="_blank" rel="noopener" href="https://afdc.energy.gov/vehicle-registration">US DOE Alternative Fuels Data Center</a>
-                (<span id="totals-year"></span>). Models:
+                Registrations, not sales. Vehicle counts and charging ports:
+                <a target="_blank" rel="noopener" href="https://afdc.energy.gov/vehicle-registration">US DOE Alternative Fuels Data Center</a>.
+                Population:
+                <a target="_blank" rel="noopener" href="https://www.census.gov/programs-surveys/popest.html">US Census Bureau</a>
+                (2020 figure used for earlier years). Models:
                 <a target="_blank" rel="noopener" href="https://www.atlasevhub.com/materials/state-ev-registration-data/">Atlas EV Hub</a>
                 and
                 <a target="_blank" rel="noopener" href="https://data.wa.gov/Transportation/Electric-Vehicle-Population-Data/f6w7-q2d2">Washington State DOL</a>.
@@ -59,19 +108,36 @@
 
         <section id="Bargraph" class="panel">
             <div class="panel-head">
-                <h2>National EV sales by model, 2011 – 2019</h2>
+                <div>
+                    <p class="eyebrow">How it started</p>
+                    <h2>The early sales race, 2011 – 2019</h2>
+                </div>
+                <div class="race-controls">
+                    <button type="button" id="race-play" class="pill-button">
+                        <span class="icon-play" aria-hidden="true"></span><span class="play-text">Play</span>
+                    </button>
+                </div>
             </div>
-            <div class="chart-wrap">
-                <canvas id="bar-chart"></canvas>
-            </div>
+            <div id="race-years" class="chips" role="group" aria-label="Jump to a year"></div>
+            <div id="race-canvas" class="race-canvas"></div>
             <p class="source">
-                Source:
+                Cumulative US sales by model. Source:
                 <a target="_blank" rel="noopener" href="https://afdc.energy.gov/data/10567">US DOE Alternative Fuels Data Center</a>.
             </p>
         </section>
     </main>
 
-    <div id="tooltip" class="state-card" role="status" aria-live="polite"></div>
+    <footer class="site-footer">
+        Built by Freddy Rendon with D3.js · data refreshed by script from public sources
+    </footer>
+
+    <div id="detail-backdrop" class="detail-backdrop"></div>
+    <aside id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" aria-hidden="true" tabindex="-1" inert>
+        <button type="button" id="detail-close" class="detail-close" aria-label="Close state profile">×</button>
+        <div id="detail-body" class="detail-body"></div>
+    </aside>
+
+    <div id="tooltip" class="state-card" role="status"></div>
 </body>
 
 </html>
