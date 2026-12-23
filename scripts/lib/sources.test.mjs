@@ -23,6 +23,8 @@ test('tidyName produces readable names', () => {
     assert.equal(tidyName('Chevrolet', 'bolt ev'), 'Chevrolet Bolt EV');
     assert.equal(tidyName('TOYOTA', 'RAV4 PRIME'), 'Toyota RAV4 Prime');
     assert.equal(tidyName('NISSAN', ' Leaf '), 'Nissan Leaf');
+    assert.equal(tidyName('TOYOTA', 'RAV4 PRIME (PHEV)'), 'Toyota RAV4 Prime');
+    assert.equal(tidyName('Toyota', 'Prius Prime (phev)'), 'Toyota Prius Prime');
 });
 
 test('aggregator sums latest-snapshot rows and merges spelling variants', () => {
