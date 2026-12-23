@@ -66,3 +66,8 @@ test('cardPosition never goes off the top-left on a tiny screen', () => {
     const pos = cardPosition({ x: 200, y: 100 }, { w: 280, h: 200 }, { w: 320, h: 250 });
     assert.ok(pos.left >= 0 && pos.top >= 0);
 });
+
+test('cardHtml labels the total with its year when given one', () => {
+    assert.match(cardHtml('Ohio', { totalEvs: 50400 }, 2025), /registered · 2025/);
+    assert.doesNotMatch(cardHtml('Ohio', { totalEvs: 50400 }), /·/);
+});

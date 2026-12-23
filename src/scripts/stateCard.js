@@ -14,14 +14,14 @@ const formatDate = (iso) => {
     return names[Number(month) - 1] ? `${names[Number(month) - 1]} ${year}` : String(iso);
 };
 
-export function cardHtml(name, entry) {
+export function cardHtml(name, entry, totalsYear) {
     const title = `<h3 class="card-state">${escapeHtml(name)}</h3>`;
     if (!entry) return `${title}<p class="card-empty">No data</p>`;
 
     const total = entry.totalEvs == null ? '' : `
         <p class="card-total">
             <span class="card-total-number">${formatNumber(entry.totalEvs)}</span>
-            <span class="card-total-label">plug-in EVs registered</span>
+            <span class="card-total-label">plug-in EVs registered${totalsYear ? ` · ${escapeHtml(totalsYear)}` : ''}</span>
         </p>`;
 
     if (!entry.topModels || entry.topModels.length === 0) {
