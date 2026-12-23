@@ -61,16 +61,23 @@ class Usmap {
             })
             .on('mouseleave', () => this.hideCard());
 
+        // Touch screens never fire mouseleave: dismiss on scroll or a tap elsewhere.
+        window.addEventListener('scroll', () => this.hideCard(), { passive: true });
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest || !event.target.closest('.state')) this.hideCard();
+        });
+
         // raise the highlighted outlines above their neighbours
         svg.selectAll('.state.has-models').raise();
     }
 
     showCard(d) {
-        this.card.innerHTML = cardHtml(d.properties.name, this.states[d.properties.name]);
+        this.card.innerHTML = cardHtml(d.properties.name, this.states[d.properties.name], stateEvs.totalsYear);
         this.card.classList.add('visible');
     }
 
     moveCard(event) {
+        this.card.classList.add('visible'); // may have been dismissed by a scroll
         const pos = cardPosition(
             { x: event.clientX, y: event.clientY },
             { w: this.card.offsetWidth, h: this.card.offsetHeight },
