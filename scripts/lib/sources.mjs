@@ -49,13 +49,17 @@ function tidyModelWord(word, make) {
     return titleWord(word);
 }
 
+export function tidyMake(make) {
+    const upper = make.trim().toUpperCase();
+    return UPPER_MAKES.has(upper) ? upper : upper.split(/\s+/).map(titleWord).join(' ');
+}
+
 export function tidyName(make, model) {
     const makeUpper = make.trim().toUpperCase();
-    const makeTidy = UPPER_MAKES.has(makeUpper) ? makeUpper : makeUpper.split(/\s+/).map(titleWord).join(' ');
     // some states tag the drivetrain onto the model: "RAV4 PRIME (PHEV)"
     const modelTidy = model.replace(/\((?:phev|bev|ev|hev)\)/gi, ' ').trim().split(/\s+/).filter(Boolean)
         .map((word) => tidyModelWord(word, makeUpper)).join(' ');
-    return `${makeTidy} ${modelTidy}`.trim();
+    return `${tidyMake(make)} ${modelTidy}`.trim();
 }
 
 const isoDate = (month, day, year) =>
@@ -64,6 +68,8 @@ const isoDate = (month, day, year) =>
 // Feed an Atlas EV Hub registration CSV one line at a time (header first).
 export function createAtlasAggregator() {
     const counts = new Map();
+    const makes = new Map();
+    let total = 0;
     let cols = null;
     let asOf = null;
 
@@ -89,13 +95,16 @@ export function createAtlasAggregator() {
             if (!Number.isFinite(count) || count <= 0) return;
             const name = tidyName(make, model);
             counts.set(name, (counts.get(name) || 0) + count);
+            const makeName = tidyMake(make);
+            makes.set(makeName, (makes.get(makeName) || 0) + count);
+            total += count;
             if (!asOf) {
                 const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(fields[cols.snapshot] || '');
                 if (m) asOf = isoDate(m[1], m[2], m[3]);
             }
         },
         result() {
-            return { counts, asOf };
+            return { counts, makes, total, asOf };
         },
     };
 }
@@ -118,16 +127,53 @@ export function findAtlasLinks(html) {
     return links;
 }
 
-// Plug-in vehicles per state: the Electric (EV) and Plug-In Hybrid (PHEV)
-// columns added together, to match the model data, which includes both.
-export function parseAfdcTotals(html) {
-    const totals = {};
+// One year of the AFDC registration table: all-electric and plug-in hybrid
+// counts per state. A row without both cells is skipped, so a changed page
+// layout shows up as missing states rather than as silently lower numbers.
+export function parseAfdcYear(html) {
+    const result = {};
     const known = new Set(Object.values(STATE_NAMES));
-    const re = /headers="state">\s*([^<]+?)\s*<\/td>\s*<td headers="Electric">\s*([\d,]+)\s*<\/td>(?:\s*<td headers="PHEV">\s*([\d,]+)\s*<\/td>)?/g;
-    const num = (text) => Number((text || '0').replace(/,/g, ''));
+    const re = /headers="state">\s*([^<]+?)\s*<\/td>\s*<td headers="Electric">\s*([\d,]+)\s*<\/td>\s*<td headers="PHEV">\s*([\d,]+)\s*<\/td>/g;
+    const num = (text) => Number(text.replace(/,/g, ''));
     let m;
     while ((m = re.exec(html))) {
-        if (known.has(m[1])) totals[m[1]] = num(m[2]) + num(m[3]);
+        if (known.has(m[1])) result[m[1]] = { ev: num(m[2]), phev: num(m[3]) };
     }
-    return totals;
+    return result;
+}
+
+// US Census state population estimates (NST-EST<year>-ALLDATA.csv).
+export function parseCensusPopulation(csv) {
+    const lines = csv.split(/\r?\n/).filter((line) => line.trim());
+    const header = parseCsvLine(lines[0]);
+    const nameCol = header.indexOf('NAME');
+    const levelCol = header.indexOf('SUMLEV');
+    const yearCols = header
+        .map((title, index) => ({ match: /^POPESTIMATE(\d{4})$/.exec(title), index }))
+        .filter((col) => col.match)
+        .map((col) => ({ year: Number(col.match[1]), index: col.index }))
+        .sort((a, b) => a.year - b.year);
+    if (nameCol < 0 || levelCol < 0 || yearCols.length === 0) throw new Error('unexpected census file layout');
+
+    const known = new Set(Object.values(STATE_NAMES));
+    const states = {};
+    for (const line of lines.slice(1)) {
+        const fields = parseCsvLine(line);
+        if (fields[levelCol] !== '040' || !known.has(fields[nameCol])) continue;
+        states[fields[nameCol]] = yearCols.map((col) => Number(fields[col.index]));
+    }
+    return { years: yearCols.map((col) => col.year), states };
+}
+
+// AFDC station counts table: the Electric cell reads
+// "station locations | charging ports<br>Level 1 | Level 2 | DC Fast".
+export function parseStationPorts(html) {
+    const ports = {};
+    const known = new Set(Object.values(STATE_NAMES));
+    const re = /<td>\s*([^<|]+?)\s*<\/td>(?:\s*<td>[^<]*<\/td>){3}\s*<td>\s*[\d,]+\s*\|\s*([\d,]+)\s*<br/g;
+    let m;
+    while ((m = re.exec(html))) {
+        if (known.has(m[1])) ports[m[1]] = Number(m[2].replace(/,/g, ''));
+    }
+    return ports;
 }

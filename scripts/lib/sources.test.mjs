@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     parseCsvLine, tidyName, createAtlasAggregator, topModels,
-    findAtlasLinks, parseAfdcTotals, STATE_NAMES,
+    findAtlasLinks, parseAfdcYear, parseCensusPopulation, parseStationPorts, tidyMake, STATE_NAMES,
 } from './sources.mjs';
 
 const HEADER = 'State,ZIP Code,Registration Date,Vehicle Make,Vehicle Model,Vehicle Model Year,Drivetrain Type,Vehicle GVWR Class,Vehicle GVWR Category,Vehicle Count,DMV Snapshot ID,DMV Snapshot (Date),Latest DMV Snapshot Flag';
@@ -67,15 +67,63 @@ test('findAtlasLinks maps state codes to absolute URLs', () => {
     });
 });
 
-test('parseAfdcTotals adds the Electric and PHEV columns per state', () => {
+test('parseAfdcYear reads Electric and PHEV per state', () => {
     const html = `<tr><td headers="state">California</td>
           <td headers="Electric">
             1,533,900
           </td>
           <td headers="PHEV"> 447,100 </td></tr>
-        <tr><td headers="state">Ohio</td><td headers="Electric">50,400</td></tr>
-        <tr><td headers="state">United States</td><td headers="Electric">4,503,700</td></tr>`;
-    assert.deepEqual(parseAfdcTotals(html), { California: 1981000, Ohio: 50400 });
+        <tr><td headers="state">Ohio</td><td headers="Electric">50,400</td><td headers="PHEV">20,000</td></tr>
+        <tr><td headers="state">United States</td><td headers="Electric">4,503,700</td><td headers="PHEV">1</td></tr>`;
+    assert.deepEqual(parseAfdcYear(html), {
+        California: { ev: 1533900, phev: 447100 },
+        Ohio: { ev: 50400, phev: 20000 },
+    });
+});
+
+test('parseAfdcYear skips a row whose PHEV cell is missing instead of guessing', () => {
+    const html = '<tr><td headers="state">Ohio</td><td headers="Electric">50,400</td><td headers="HEV">9</td></tr>';
+    assert.deepEqual(parseAfdcYear(html), {});
+});
+
+test('parseCensusPopulation reads state rows and estimate years', () => {
+    const csv = [
+        'SUMLEV,REGION,DIVISION,STATE,NAME,ESTIMATESBASE2020,POPESTIMATE2020,POPESTIMATE2021,NPOPCHG_2020',
+        '010,0,0,00,United States,331516113,331578104,332000000,5',
+        '040,3,7,48,Texas,29149498,29237895,29500000,5',
+        '040,3,5,11,District of Columbia,689545,670839,669000,5',
+        '040,X,X,72,Puerto Rico,3285874,3281557,3260000,5',
+    ].join('\n');
+    assert.deepEqual(parseCensusPopulation(csv), {
+        years: [2020, 2021],
+        states: { Texas: [29237895, 29500000], 'District of Columbia': [670839, 669000] },
+    });
+});
+
+test('parseStationPorts reads charging ports from the Electric cell', () => {
+    const html = `<tr>
+              <td>Texas</td>
+              <td>2</td>
+              <td>54</td>
+              <td>231</td>
+              <td>3,895 | 13,519<br>1 | 7,439 | 6,079</td>
+              <td>0 | 1 | 1</td>
+            </tr>
+            <tr><td>Total</td><td>1</td><td>1</td><td>1</td><td>9 | 99<br>1 | 1 | 1</td></tr>`;
+    assert.deepEqual(parseStationPorts(html), { Texas: 13519 });
+});
+
+test('aggregator also reports makes and the total counted', () => {
+    const agg = createAtlasAggregator();
+    agg.addLine(HEADER);
+    agg.addLine(row('TESLA', 'MODEL Y', 5, 'True'));
+    agg.addLine(row('Tesla', 'Model 3', 2, 'True'));
+    agg.addLine(row('MERCEDES-BENZ', 'EQS', 1, 'True'));
+    const { makes, total } = agg.result();
+    assert.equal(makes.get('Tesla'), 7);
+    assert.equal(makes.get('Mercedes-Benz'), 1);
+    assert.equal(total, 8);
+    assert.equal(tidyMake('bmw'), 'BMW');
 });
 
 test('STATE_NAMES covers 50 states plus DC', () => {
