@@ -56,3 +56,9 @@ test('mergeStateData keeps the previous history when the history source fails', 
     assert.deepEqual(out.states.Texas.population, [200, 200]);
     assert.deepEqual(out.states.Texas.models, oldTx.models);
 });
+
+test('mergeStateData stretches previous population when history gains a year and the census fails', () => {
+    const previous = { years: [2019, 2020], states: { Texas: oldTx } };
+    const out = mergeStateData({ previous, history, population: null, ports: null, models: {}, failures: [], today: 't' });
+    assert.deepEqual(out.states.Texas.population, [10, 11, 11]);
+});
